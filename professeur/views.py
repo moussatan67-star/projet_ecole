@@ -1,17 +1,69 @@
-PROF =[
- {"id": 1, "first_name": "Awa", "last_name": "Diop",
- "classe": "L1", "active": True},
- {"id": 2, "first_name": "Moussa", "last_name": "Fall",
- "classe": "L2", "active": True},
- {"id": 3, "first_name": "Fatou", "last_name": "Ndiaye",
- "classe": "L1", "inative": True},
- {"id": 4, "first_name": "Ibrahima", "last_name": "Sow",
- "classe": "L3", "active": True},
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
+from django.shortcuts import get_object_or_404, redirect, render
 
-]
-from django.shortcuts import render
-from django.http import HttpResponse
-# Create your views here.
+from .forms import TeacherForm
+from .models import Teacher
+
+
+@login_required
+@permission_required("professeur.view_teacher", raise_exception=True)
 def list_professeur(request):
-    context = {"liste_professeurs": PROF}
-    return render (request , "professeur/list_proffesseur.html", context)
+    """Affiche les enseignants enregistrés."""
+
+    return render(
+        request,
+        "professeur/list_proffesseur.html",
+        {"liste_professeurs": Teacher.objects.all()},
+    )
+
+
+@login_required
+@permission_required("professeur.add_teacher", raise_exception=True)
+def teacher_create(request):
+    """Affiche et traite le formulaire de création d'un enseignant."""
+
+    if request.method == "POST":
+        form = TeacherForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Enseignant ajouté avec succès")
+            return redirect("teachers:new")
+    else:
+        form = TeacherForm()
+
+    return render(request, "professeur/teacher_form.html", {"form": form})
+
+
+@login_required
+@permission_required("professeur.change_teacher", raise_exception=True)
+def teacher_update(request, pk):
+    teacher = get_object_or_404(Teacher, pk=pk)
+    if request.method == "POST":
+        form = TeacherForm(request.POST, instance=teacher)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Enseignant modifié avec succès")
+            return redirect("teachers:list")
+    else:
+        form = TeacherForm(instance=teacher)
+    return render(
+        request,
+        "professeur/teacher_form.html",
+        {"form": form, "is_edit": True, "teacher": teacher},
+    )
+
+
+@login_required
+@permission_required("professeur.delete_teacher", raise_exception=True)
+def teacher_delete(request, pk):
+    teacher = get_object_or_404(Teacher, pk=pk)
+    if request.method == "POST":
+        teacher.delete()
+        messages.success(request, "Enseignant supprimé")
+        return redirect("teachers:list")
+    return render(
+        request,
+        "professeur/teacher_confirm_delete.html",
+        {"teacher": teacher},
+    )

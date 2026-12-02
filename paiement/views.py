@@ -7,6 +7,8 @@ from .models import paiement
 
 
 def list_paiement(request):
+    """Affiche les paiements et le total effectivement encaissé."""
+
     paiements = paiement.objects.all()
     total_encaisse = (
         paiements.filter(statut="paye").aggregate(total=Sum("prix"))["total"] or 0
@@ -22,6 +24,8 @@ def list_paiement(request):
 
 
 def ajouter_paiement(request):
+    """Affiche et traite le formulaire de paiement."""
+
     if request.method == "POST":
         form = PaiementForm(request.POST)
         if form.is_valid():
@@ -35,6 +39,8 @@ def ajouter_paiement(request):
 
 
 def recu_paiement(request, pk):
+    """Affiche le reçu du paiement demandé."""
+
     paiement_enregistre = get_object_or_404(paiement, pk=pk)
     return render(
         request,

@@ -1,0 +1,21 @@
+{% extends "main.html" %}
+{% block title %}Inscription confirmée{% endblock %}
+{% block breadcrumb %}Inscription / Confirmation{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div class="page-heading__copy">
+        <p class="eyebrow">Gestion des inscriptions</p>
+        <h1>Inscription confirmée</h1>
+        <p class="page-description">Les informations de l'étudiant ont été enregistrées.</p>
+    </div>
+</section>
+<section class="panel registration-confirmation">
+    <div class="registration-confirmation__icon" aria-hidden="true">✓</div>
+    <h2>Votre inscription est enregistrée</h2>
+    <p>Vous pouvez consulter la liste des étudiants ou commencer une nouvelle inscription.</p>
+    <div class="registration-confirmation__actions">
+        <a class="registration-primary-button" href="{% url 'inscription:inscrire' %}">Nouvelle inscription</a>
+        <a class="registration-secondary-button" href="{% url 'inscription:liste' %}">Voir les étudiants inscrits</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,34 +1,45 @@
-ELEVES =[
- {"id": 1, "first_name": "Awa", "last_name": "Diop",
- "classe": "L1", "active": True},
- {"id": 2, "first_name": "Moussa", "last_name": "Fall",
- "classe": "L2", "active": True},
- {"id": 3, "first_name": "Fatou", "last_name": "Ndiaye",
- "classe": "L1", "active": False},
- {"id": 4, "first_name": "Ibrahima", "last_name": "Sow",
- "classe": "L3", "active": True},
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
 
+from cours.models import cour
+from inscription.models import Etudiant
+from paiement.models import paiement
+from professeur.models import Teacher
 
-]
-from django.shortcuts import render
-from django.http import Http404
 
 def eleves_detail(request, id):
-    for eleves in ELEVES :
-        if eleves["id"]== id:
-            return render(request, "eleves/eleves_detail.html", {"eleves": eleves})
-    raise Http404 ("Etudiants introuvable")
+    """Redirige l'ancienne URL vers la fiche étudiant unifiée."""
+
+    get_object_or_404(Etudiant, pk=id)
+    return redirect("students:detail", pk=id)
 
 
-# Create your views here.
-def home(request) :
-    classes = {eleve["classe"] for eleve in ELEVES}
-    total_actifs = sum(1 for eleve in ELEVES if eleve.get("active", False))
-    context = {
-        "eleves": ELEVES,
-        "total_eleves": len(ELEVES),
-        "total_actifs": total_actifs,
-        "total_inactifs": len(ELEVES) - total_actifs,
-        "total_classes": len(classes),
+@login_required
+def home(request):
+    """Affiche les indicateurs et les dernières fiches étudiantes."""
+
+    etudiants = Etudiant.objects.order_by("-date_inscription", "-pk")
+    nationalites = Etudiant.objects.values_list("nationalite", flat=True)
+    nationalites_senegalaises = {
+        "",
+        "senegal",
+        "sénégal",
+        "senegalaise",
+        "sénégalaise",
+        "senegalais",
+        "sénégalais",
+        "senegalese",
     }
-    return render(request , "eleves/acceuil.html", context)
+    total_internationaux = sum(
+        nationalite.strip().casefold() not in nationalites_senegalaises
+        for nationalite in nationalites
+    )
+    context = {
+        "eleves": etudiants[:10],
+        "total_eleves": etudiants.count(),
+        "total_internationaux": total_internationaux,
+        "total_enseignants": Teacher.objects.count(),
+        "total_cours": cour.objects.count(),
+        "total_paiements": paiement.objects.count(),
+    }
+    return render(request, "eleves/acceuil.html", context)

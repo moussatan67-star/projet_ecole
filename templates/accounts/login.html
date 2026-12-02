@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block breadcrumb %}Authentification{% endblock %}
+{% block content %}
+<section class="page-heading auth-heading">
+    <div>
+        <p class="eyebrow">School Manager</p>
+        <h1>Connexion à l'espace scolaire</h1>
+    </div>
+</section>
+<section class="panel auth-panel">
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label" for="username">Nom d'utilisateur</label>
+            <input class="form-control" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Mot de passe</label>
+            <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Se connecter</button>
+    </form>
+</section>
+{% endblock %}

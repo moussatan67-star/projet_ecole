@@ -16,13 +16,38 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 
 urlpatterns = [
+    path(
+        "admin/eleves/eleves/add/",
+        RedirectView.as_view(
+            pattern_name="admin:inscription_etudiant_add",
+            permanent=False,
+        ),
+    ),
+    path(
+        "admin/eleves/eleves/",
+        RedirectView.as_view(
+            pattern_name="admin:inscription_etudiant_changelist",
+            permanent=False,
+        ),
+    ),
     path("admin/", admin.site.urls),
     path("", include("eleves.urls")),
     path("cours/", include("cours.urls")),
     path("absence/", include("absence.urls")),
     path("paiement/", include("paiement.urls")),
     path("professeur/", include("professeur.urls")),
+    path("inscription/", include("inscription.urls")),
+    path("accounts/", include("accounts.urls")),
+    path(
+        "students/",
+        include(("inscription.student_urls", "students"), namespace="students"),
+    ),
+    path(
+        "teachers/",
+        include(("professeur.teacher_urls", "teachers"), namespace="teachers"),
+    ),
 ]

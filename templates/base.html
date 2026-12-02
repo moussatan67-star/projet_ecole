@@ -1,0 +1,124 @@
+{% load static %}
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f2a43">
+    <title>{% block title %}Tableau de bord{% endblock %} | ISEP-AT</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261202">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="Navigation principale">
+        <a class="brand" href="{% url 'eleves:home' %}">
+            <span class="brand-mark" aria-hidden="true">IA</span>
+            <span class="brand-copy">
+                <span class="brand-name">ISEP-AT</span>
+                <span class="brand-caption">Gestion scolaire</span>
+            </span>
+        </a>
+        <p class="nav-label">Espace de travail</p>
+        <nav>
+            <ul class="nav-list">
+                <li><a class="nav-link{% if request.resolver_match.app_name == 'eleves' %} is-active{% endif %}" href="{% url 'eleves:home' %}" title="Tableau de bord"><span class="nav-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span><span class="nav-text">Tableau de bord</span></a></li>
+                <li><a class="nav-link{% if request.resolver_match.app_name == 'cour' %} is-active{% endif %}" href="{% url 'cour:list_cour' %}" title="Cours"><span class="nav-icon"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span><span class="nav-text">Cours</span></a></li>
+                <li><a class="nav-link{% if request.resolver_match.app_name == 'professeur' or request.resolver_match.app_name == 'teachers' %} is-active{% endif %}" href="{% url 'professeur:list_professeur' %}" title="Professeurs"><span class="nav-icon"><i class="bi bi-person-workspace" aria-hidden="true"></i></span><span class="nav-text">Professeurs</span></a></li>
+                <li><a class="nav-link{% if request.resolver_match.app_name == 'absence' %} is-active{% endif %}" href="{% url 'absence:list_absence' %}" title="Absences"><span class="nav-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span><span class="nav-text">Absences</span></a></li>
+                <li><a class="nav-link{% if request.resolver_match.app_name == 'paiement' %} is-active{% endif %}" href="{% url 'paiement:list_paiement' %}" title="Paiements"><span class="nav-icon"><i class="bi bi-credit-card" aria-hidden="true"></i></span><span class="nav-text">Paiements</span></a></li>
+                <li><a class="nav-link{% if request.resolver_match.app_name == 'inscription' or request.resolver_match.app_name == 'students' %} is-active{% endif %}" href="{% url 'students:list' %}" title="Étudiants"><span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span><span class="nav-text">Étudiants</span></a></li>
+                {% if perms.inscription.add_etudiant %}
+                    <li><a class="nav-link nav-link--action" href="{% url 'students:new' %}" title="Ajouter un étudiant"><span class="nav-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span><span class="nav-text">Ajouter un étudiant</span></a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        <div class="sidebar-note">
+            <span class="sidebar-note__icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+            <span class="sidebar-note__copy"><strong>Portail de gestion</strong>Les informations de votre établissement réunies au même endroit.</span>
+        </div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Fermer le menu" hidden></button>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-leading">
+                <button class="icon-button sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Réduire le menu" aria-controls="app-sidebar" aria-expanded="true">
+                    <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+                </button>
+                <div class="breadcrumb-block">
+                    <span class="topbar-label">ISEP-AT / Administration</span>
+                    <p class="topbar-title">{% block breadcrumb %}Espace scolaire{% endblock %}</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <div class="global-search" role="search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="global-search-input">Recherche globale</label>
+                    <input id="global-search-input" type="search" placeholder="Rechercher une page ou une ligne…" autocomplete="off" aria-controls="global-search-results" aria-expanded="false">
+                    <div class="global-search-results" id="global-search-results" role="region" aria-label="Résultats de recherche" aria-live="polite" hidden></div>
+                </div>
+                <details class="topbar-popover notification-menu">
+                    <summary class="icon-button" aria-label="Notifications : données indisponibles">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span class="notification-count" aria-hidden="true">—</span>
+                    </summary>
+                    <div class="popover-panel notification-panel">
+                        <div class="popover-heading"><strong>Notifications</strong><span>Données non disponibles</span></div>
+                        <p><i class="bi bi-calendar2-x" aria-hidden="true"></i><span>Absences à traiter<small>Le suivi détaillé n’est pas fourni par les données actuelles.</small></span></p>
+                        <p><i class="bi bi-credit-card-2-front" aria-hidden="true"></i><span>Paiements en retard<small>Le statut « en retard » n’existe pas dans les données actuelles.</small></span></p>
+                    </div>
+                </details>
+                {% if user.is_authenticated %}
+                    <details class="topbar-popover user-menu">
+                        <summary class="user-menu__summary" aria-label="Ouvrir le menu du compte">
+                            <span class="user-avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span>
+                            <span class="user-name">{{ user.username }}</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </summary>
+                        <div class="popover-panel user-menu__panel">
+                            <p class="user-menu__identity">Connecté en tant que <strong>{{ user.username }}</strong></p>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="user-menu__logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Se déconnecter</button>
+                            </form>
+                        </div>
+                    </details>
+                {% else %}
+                    <a class="button button--secondary button--small" href="{% url 'accounts:login' %}">Se connecter</a>
+                {% endif %}
+                <button class="theme-toggle icon-button" type="button" aria-label="Activer le mode sombre" title="Changer de thème">
+                    <i class="bi bi-moon-stars theme-toggle-symbol" aria-hidden="true"></i>
+                    <span class="theme-toggle-label">Sombre</span>
+                </button>
+            </div>
+        </header>
+        <main class="content" id="main-content">
+            {% if messages %}
+                <div class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="alert{% if message.tags == 'error' %} alert-danger{% elif message.tags %} alert-{{ message.tags }}{% else %} alert-info{% endif %} alert-dismissible fade show" role="status">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="site-footer">
+            <span>ISEP-AT · Portail de gestion scolaire</span>
+            <span>Une question ? Contactez le secrétariat de l’établissement.</span>
+        </footer>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'js/script.js' %}?v=20261202" defer></script>
+</body>
+</html>

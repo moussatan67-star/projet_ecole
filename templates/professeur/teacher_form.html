@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}{% if is_edit %}Modifier un enseignant{% else %}Ajouter un enseignant{% endif %}{% endblock %}
+{% block breadcrumb %}Équipe / {% if is_edit %}Modifier{% else %}Nouvel enseignant{% endif %}{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div class="page-heading__copy">
+        <p class="eyebrow">Équipe pédagogique</p>
+        <h1>{% if is_edit %}Modifier {{ teacher }}{% else %}Ajouter un enseignant{% endif %}</h1>
+    </div>
+</section>
+<section class="panel form-panel">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field|add_class:"form-control" }}
+                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <a class="button button--secondary" href="{% url 'teachers:list' %}">Annuler</a>
+            <button class="button button--primary" type="submit">Enregistrer l’enseignant</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

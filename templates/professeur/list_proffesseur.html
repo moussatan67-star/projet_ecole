@@ -1,46 +1,72 @@
-{% extends "main.html" %}
-{% block title %}Professeurs{% endblock %}
-{% block breadcrumb %}Equipe / Professeurs{% endblock %}
+{% extends "base.html" %}
+{% block title %}Enseignants{% endblock %}
+{% block breadcrumb %}Équipe / Enseignants{% endblock %}
 {% block content %}
 <section class="page-heading">
-    <div>
-        <p class="eyebrow">&Eacute;quipe p&eacute;dagogique</p>
-        <h1>Professeurs</h1>
-        <p class="page-description">Retrouvez les membres de l'&eacute;quipe enseignante.</p>
+    <div class="page-heading__copy">
+        <p class="eyebrow">Équipe pédagogique</p>
+        <h1>Enseignants</h1>
+        <p class="page-description">Retrouvez les enseignants enregistrés dans l’établissement.</p>
     </div>
+    {% if perms.professeur.add_teacher %}
+        <a class="button button--primary" href="{% url 'teachers:new' %}"><i class="bi bi-person-plus" aria-hidden="true"></i> Ajouter un enseignant</a>
+    {% endif %}
 </section>
-<section class="panel">
+<section class="panel" data-table-container>
     <div class="panel-heading">
         <div>
-            <h2 class="panel-title">Corps enseignant</h2>
-            <p class="panel-subtitle">Annuaire de l'equipe</p>
+            <h2 class="panel-title">Équipe enseignante</h2>
+            <p class="panel-subtitle">{{ liste_professeurs|length }} profil{{ liste_professeurs|length|pluralize }} enregistré{{ liste_professeurs|length|pluralize }}</p>
         </div>
-        <span class="badge badge-neutral">{{ liste_professeurs|length }} membres</span>
     </div>
     <div class="table-wrap">
-        <table>
-            <thead><tr><th>Professeur</th><th>Identifiant</th><th>Fonction</th></tr></thead>
-            <tbody>
-                {% for prof in liste_professeurs %}
+        <table data-enhanced-table data-page-size="10">
+            <thead>
                 <tr>
-                    <td>
-                        <div class="person">
-                            <span class="person-avatar">{{ prof.first_name|first|upper }}{{ prof.last_name|first|upper }}</span>
-                            <span class="person-name">{{ prof.first_name }} {{ prof.last_name }}</span>
-                        </div>
-                    </td>
-                    <td class="muted">#{{ prof.id }}</td>
-                    <td><span class="badge">Enseignant</span></td>
+                    <th><button class="sort-button" type="button" data-sort-column="0">Enseignant <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th><button class="sort-button" type="button" data-sort-column="1">E-mail <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th><button class="sort-button" type="button" data-sort-column="2">Téléphone <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th><button class="sort-button" type="button" data-sort-column="3">Matière <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th>Actions</th>
                 </tr>
+            </thead>
+            <tbody>
+                {% for teacher in liste_professeurs %}
+                    <tr data-table-row>
+                        <td>
+                            <div class="person">
+                                <span class="person-avatar" aria-hidden="true">{{ teacher.prenom|first|upper }}{{ teacher.nom|first|upper }}</span>
+                                <span class="person-name">{{ teacher.prenom }} {{ teacher.nom }}</span>
+                            </div>
+                        </td>
+                        <td>{{ teacher.email|default:"—" }}</td>
+                        <td>{{ teacher.telephone|default:"—" }}</td>
+                        <td>{{ teacher.matiere|default:"—" }}</td>
+                        <td>
+                            <div class="table-actions">
+                                {% if perms.professeur.change_teacher %}
+                                    <a class="button button--secondary button--small" href="{% url 'teachers:edit' teacher.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>
+                                {% endif %}
+                                {% if perms.professeur.delete_teacher %}
+                                    <a class="button button--secondary button--small button--danger" href="{% url 'teachers:delete' teacher.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i> Supprimer</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
                 {% empty %}
-                <tr><td colspan="3">
-                    <div class="empty-state"><span class="empty-icon">PR</span><h3>Aucun professeur enregistr&eacute;</h3><p>Les membres de l'&eacute;quipe appara&icirc;tront ici une fois ajout&eacute;s.</p></div>
-                </td></tr>
+                    <tr><td colspan="5">
+                        <div class="empty-state">
+                            <span class="empty-icon"><i class="bi bi-person-workspace" aria-hidden="true"></i></span>
+                            <h3>Aucun enseignant enregistré</h3>
+                            <p>Les profils de l’équipe pédagogique apparaîtront ici.</p>
+                            {% if perms.professeur.add_teacher %}<a class="button button--primary" href="{% url 'teachers:new' %}">Ajouter un enseignant</a>{% endif %}
+                        </div>
+                    </td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    <div class="table-empty" data-table-empty hidden>Aucun enseignant ne correspond à la recherche.</div>
+    <nav class="table-pagination" data-table-pagination aria-label="Pagination des enseignants"></nav>
 </section>
-<p class="data-note">L'annuaire utilise les donn&eacute;es de d&eacute;monstration disponibles dans le projet.</p>
-<style>.data-note { margin: 14px 2px 0; color: #8795a5; font-size: 11px; }</style>
 {% endblock %}

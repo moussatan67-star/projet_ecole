@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Fiche étudiant{% endblock %}
+{% block breadcrumb %}Étudiants / Fiche{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div class="page-heading__copy">
+        <p class="eyebrow">Fiche étudiant</p>
+        <h1>{{ etudiant.prenom }} {{ etudiant.nom }}</h1>
+    </div>
+    <a class="button button--secondary" href="{% url 'students:list' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à la liste</a>
+</section>
+{% if perms.inscription.change_etudiant or perms.inscription.delete_etudiant %}
+<div class="table-actions mb-3">
+    {% if perms.inscription.change_etudiant %}
+        <a class="button button--primary" href="{% url 'students:edit' etudiant.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>
+    {% endif %}
+    {% if perms.inscription.delete_etudiant %}
+        <a class="button button--secondary button--danger" href="{% url 'students:delete' etudiant.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i> Supprimer</a>
+    {% endif %}
+</div>
+{% endif %}
+<section class="panel">
+    <dl>
+        <dt>Nom</dt><dd>{{ etudiant.nom }}</dd>
+        <dt>Prénom</dt><dd>{{ etudiant.prenom }}</dd>
+        <dt>E-mail</dt><dd>{{ etudiant.email|default:"—" }}</dd>
+        <dt>Téléphone</dt><dd>{{ etudiant.telephone|default:"—" }}</dd>
+        <dt>Date de naissance</dt><dd>{% if etudiant.date_naissance %}{{ etudiant.date_naissance|date:"d/m/Y" }}{% else %}—{% endif %}</dd>
+        {% if etudiant.age %}<dt>Âge</dt><dd>{{ etudiant.age }} ans</dd>{% endif %}
+        <dt>Filière / classe</dt><dd>{{ etudiant.filiere|default:"—" }}</dd>
+        <dt>Date d'inscription</dt><dd>{{ etudiant.date_inscription|date:"d/m/Y H:i" }}</dd>
+    </dl>
+</section>
+{% endblock %}

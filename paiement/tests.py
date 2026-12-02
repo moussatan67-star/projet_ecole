@@ -50,7 +50,10 @@ class PaiementViewsTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(paiement.objects.count(), 0)
-        self.assertTrue(response.context["form"]["prix"].errors)
+        self.assertEqual(
+            response.context["form"].errors["prix"],
+            ["Le montant doit être supérieur à zéro."],
+        )
 
     def test_receipt_returns_404_for_unknown_payment(self):
         response = self.client.get(

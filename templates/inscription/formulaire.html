@@ -1,0 +1,58 @@
+{% extends "main.html" %}
+{% load widget_tweaks %}
+{% block title %}Inscription étudiant{% endblock %}
+{% block breadcrumb %}Inscription / Nouvel étudiant{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div class="page-heading__copy">
+        <p class="eyebrow">Gestion des inscriptions</p>
+        <h1>Inscrire un étudiant</h1>
+        <p class="page-description">Complétez les informations ci-dessous pour enregistrer une inscription.</p>
+    </div>
+</section>
+<section class="panel registration-card">
+    <div class="registration-card__header">
+        <div>
+            <h2>Informations de l’étudiant</h2>
+            <p>Tous les champs sont obligatoires pour valider l’inscription.</p>
+        </div>
+        <span class="registration-required-note"><span aria-hidden="true">*</span> Obligatoire</span>
+    </div>
+    <form method="post" class="registration-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="registration-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <div class="registration-field{% if field.errors %} has-errors{% endif %}">
+                <label class="registration-label" for="{{ field.id_for_label }}">{{ field.label }} <span aria-hidden="true">*</span></label>
+                <span class="registration-field__control">
+                    {% if field.name == "nom" or field.name == "prenom" %}
+                        <i class="bi bi-person" aria-hidden="true"></i>
+                    {% elif field.name == "email" %}
+                        <i class="bi bi-envelope" aria-hidden="true"></i>
+                    {% elif field.name == "telephone" %}
+                        <i class="bi bi-telephone" aria-hidden="true"></i>
+                    {% elif field.name == "date_naissance" %}
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    {% else %}
+                        <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                    {% endif %}
+                    {% if field.errors %}
+                        {{ field|add_class:"form-control is-invalid" }}
+                    {% else %}
+                        {{ field|add_class:"form-control" }}
+                    {% endif %}
+                </span>
+                {% for error in field.errors %}
+                    <div class="registration-field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="registration-form__actions">
+            <a class="registration-secondary-button" href="{% url 'inscription:liste' %}">Consulter les inscriptions</a>
+            <button class="registration-primary-button" type="submit">Enregistrer l’inscription</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

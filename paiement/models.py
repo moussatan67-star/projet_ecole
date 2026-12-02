@@ -3,6 +3,8 @@ from django.db import models
 
 
 class paiement(models.Model):
+    """Enregistre le montant et le statut d'un paiement étudiant."""
+
     MODE_CHOICES = [
         ("especes", "Especes"),
         ("carte", "Carte bancaire"),
@@ -14,6 +16,13 @@ class paiement(models.Model):
         ("en_attente", "En attente"),
     ]
 
+    etudiant = models.ForeignKey(
+        "inscription.Etudiant",
+        on_delete=models.SET_NULL,
+        related_name="paiements",
+        null=True,
+        blank=True,
+    )
     eleve_nom = models.CharField(max_length=150)
     prix = models.DecimalField(
         max_digits=12,
@@ -34,4 +43,9 @@ class paiement(models.Model):
         verbose_name_plural = "paiements"
 
     def __str__(self):
-        return f"Paiement #{self.pk or 'nouveau'} - {self.eleve_nom} - {self.prix} FCFA"
+        """Retourne une représentation lisible du paiement."""
+
+        return (
+            f"Paiement #{self.pk or 'nouveau'} - "
+            f"{self.eleve_nom} - {self.prix} FCFA"
+        )

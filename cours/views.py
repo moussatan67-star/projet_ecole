@@ -1,6 +1,10 @@
 from django.shortcuts import render
-from django.http import HttpResponse
 
-# Create your views here.
+from .models import cour
+
+
 def list_cour(request):
-    return render(request , "cours/list_cour.html")
+    """Affiche les cours enregistrés avec leur enseignant."""
+
+    cours = cour.objects.select_related("enseignant").all()
+    return render(request, "cours/list_cour.html", {"cours": cours})

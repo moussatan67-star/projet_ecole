@@ -1,0 +1,127 @@
+{% extends "main.html" %}
+{% block title %}Étudiants inscrits{% endblock %}
+{% block breadcrumb %}Inscription / Étudiants inscrits{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div class="page-heading__copy">
+        <p class="eyebrow">Gestion des inscriptions</p>
+        <h1>Étudiants inscrits</h1>
+        <p class="page-description">Consultez et gérez les étudiants enregistrés dans l’établissement.</p>
+    </div>
+    {% if perms.inscription.add_etudiant %}
+        <a class="button button--primary" href="{% url 'students:new' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un étudiant
+        </a>
+    {% endif %}
+</section>
+<section class="panel registration-list">
+    <div class="registration-list__header">
+        <div>
+            <h2>Liste des étudiants</h2>
+            <p>Les inscriptions apparaissent ici après leur validation.</p>
+        </div>
+        <span class="registration-count">{{ total_inscrits }} étudiant{{ total_inscrits|pluralize }} inscrit{{ total_inscrits|pluralize }}</span>
+    </div>
+    <form method="get" class="registration-filters" role="search">
+        <div class="registration-search">
+            <label for="student-search">Rechercher un étudiant</label>
+            <div class="registration-field__control">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input class="form-control" type="search" id="student-search" name="q" value="{{ recherche }}" placeholder="Nom, prénom, e-mail ou téléphone">
+            </div>
+        </div>
+        <div class="registration-filter">
+            <label for="student-filiere">Filière / classe</label>
+            <select class="form-select" id="student-filiere" name="filiere">
+                <option value="">Toutes les filières</option>
+                {% for filiere in filieres %}
+                    <option value="{{ filiere }}"{% if filiere == filiere_selectionnee %} selected{% endif %}>{{ filiere }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="registration-filter-actions">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrer</button>
+            {% if recherche or filiere_selectionnee %}
+                <a class="btn btn-outline-secondary" href="{% url 'students:list' %}">Réinitialiser</a>
+            {% endif %}
+        </div>
+    </form>
+    <p class="registration-results-count">{{ resultats_count }} résultat{{ resultats_count|pluralize }} affiché{{ resultats_count|pluralize }}</p>
+    {% if etudiants %}
+        <div class="registration-table-wrap">
+            <table class="registration-table" data-enhanced-table>
+                <thead>
+                    <tr>
+                        <th><button class="sort-button" type="button" data-sort-column="0">Nom complet <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                        <th><button class="sort-button" type="button" data-sort-column="1">Nationalité <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                        <th><button class="sort-button" type="button" data-sort-column="2">E-mail <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                        <th><button class="sort-button" type="button" data-sort-column="3">Téléphone <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                        <th><button class="sort-button" type="button" data-sort-column="4">Naissance <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                        <th><button class="sort-button" type="button" data-sort-column="5">Filière / classe <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                        <th><button class="sort-button" type="button" data-sort-column="6">Inscription <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for etudiant in etudiants %}
+                        <tr data-table-row>
+                            <td>
+                                <div class="registration-student">
+                                    <span class="registration-student__avatar" aria-hidden="true">{{ etudiant.prenom|first|upper }}{{ etudiant.nom|first|upper }}</span>
+                                    <a class="registration-student__name" href="{% url 'students:detail' etudiant.pk %}">{{ etudiant.prenom }} {{ etudiant.nom }}</a>
+                                </div>
+                            </td>
+                            <td>{{ etudiant.nationalite|default:"—" }}</td>
+                            <td>{{ etudiant.email|default:"—" }}</td>
+                            <td>{{ etudiant.telephone|default:"—" }}</td>
+                            <td data-sort-value="{{ etudiant.date_naissance|date:'Y-m-d' }}">{% if etudiant.date_naissance %}{{ etudiant.date_naissance|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                            <td>{{ etudiant.filiere|default:"—" }}</td>
+                            <td data-sort-value="{{ etudiant.date_inscription|date:'Y-m-d H:i' }}">{{ etudiant.date_inscription|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="button button--secondary button--small" href="{% url 'students:detail' etudiant.pk %}"><i class="bi bi-eye" aria-hidden="true"></i> Voir la fiche</a>
+                                    {% if perms.inscription.change_etudiant %}
+                                        <a class="button button--secondary button--small" href="{% url 'students:edit' etudiant.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>
+                                    {% endif %}
+                                    {% if perms.inscription.delete_etudiant %}
+                                        <a class="button button--secondary button--small button--danger" href="{% url 'students:delete' etudiant.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i> Supprimer</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.has_other_pages %}
+            <nav class="registration-pagination" aria-label="Pagination des étudiants">
+                <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+                <div>
+                    {% if page_obj.has_previous %}
+                        <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if pagination_query %}&amp;{{ pagination_query }}{% endif %}" aria-label="Page précédente"><i class="bi bi-chevron-left" aria-hidden="true"></i> Précédent</a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if pagination_query %}&amp;{{ pagination_query }}{% endif %}" aria-label="Page suivante">Suivant <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    {% else %}
+        {% if recherche or filiere_selectionnee %}
+            <div class="registration-empty-state">
+                <span class="registration-empty-state__icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <h3>Aucun résultat</h3>
+                <p>Modifiez les critères de recherche ou réinitialisez les filtres.</p>
+                <a class="btn btn-outline-secondary mt-3" href="{% url 'students:list' %}">Effacer les filtres</a>
+            </div>
+        {% else %}
+            <div class="registration-empty-state">
+                <span class="registration-empty-state__icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                <h3>Aucune inscription pour le moment</h3>
+                <p>Enregistrez le premier étudiant pour commencer à remplir cette liste.</p>
+                {% if perms.inscription.add_etudiant %}<a class="btn btn-primary mt-3" href="{% url 'students:new' %}">Ajouter un étudiant</a>{% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

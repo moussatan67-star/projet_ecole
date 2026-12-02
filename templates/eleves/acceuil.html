@@ -1,89 +1,138 @@
 {% extends "main.html" %}
 {% block title %}Tableau de bord{% endblock %}
-{% block breadcrumb %}Vue d'ensemble{% endblock %}
+{% block breadcrumb %}Vue d’ensemble{% endblock %}
 {% block content %}
 <section class="page-heading">
-    <div>
+    <div class="page-heading__copy">
         <p class="eyebrow">Espace scolaire</p>
-        <h1>Bonjour, bienvenue</h1>
-        <p class="page-description">Retrouvez en un coup d'oeil les informations de votre établissement.</p>
+        <h1>Vue d’ensemble</h1>
+        <p class="page-description">Les indicateurs reflètent les données actuellement disponibles.</p>
     </div>
-    <span class="badge">Portail actif</span>
+    {% if perms.inscription.add_etudiant %}
+        <a class="button button--primary" href="{% url 'students:new' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un étudiant
+        </a>
+    {% endif %}
 </section>
 
-<section class="stats-grid" aria-label="Indicateurs des &eacute;tudiants">
+<section class="stats-grid" aria-label="Indicateurs de l’établissement">
     <article class="stat-card">
-        <div class="stat-top"><span class="stat-label">&Eacute;tudiants inscrits</span><span class="stat-mark">ET</span></div>
-        <div class="stat-value">{{ total_eleves }}</div>
-        <div class="stat-note">Effectif pr&eacute;sent dans la liste</div>
+        <div class="stat-top"><span class="stat-label">Étudiants</span><span class="stat-mark"><i class="bi bi-people" aria-hidden="true"></i></span></div>
+        <div class="stat-value" data-count="{{ total_eleves }}">{{ total_eleves }}</div>
+        <div class="stat-note">Effectif inscrit · évolution non disponible</div>
     </article>
     <article class="stat-card">
-        <div class="stat-top"><span class="stat-label">&Eacute;tudiants actifs</span><span class="stat-mark">AC</span></div>
-        <div class="stat-value">{{ total_actifs }}</div>
-        <div class="stat-note">Inscrits avec un statut actif</div>
+        <div class="stat-top"><span class="stat-label">Professeurs</span><span class="stat-mark"><i class="bi bi-person-workspace" aria-hidden="true"></i></span></div>
+        <div class="stat-value" data-count="{{ total_enseignants }}">{{ total_enseignants }}</div>
+        <div class="stat-note">Équipe pédagogique · évolution non disponible</div>
     </article>
     <article class="stat-card">
-        <div class="stat-top"><span class="stat-label">&Eacute;tudiants inactifs</span><span class="stat-mark">IN</span></div>
-        <div class="stat-value">{{ total_inactifs }}</div>
-        <div class="stat-note">A verifier dans le suivi scolaire</div>
+        <div class="stat-top"><span class="stat-label">Cours</span><span class="stat-mark"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span></div>
+        <div class="stat-value" data-count="{{ total_cours }}">{{ total_cours }}</div>
+        <div class="stat-note">Cours enregistrés · évolution non disponible</div>
     </article>
     <article class="stat-card">
-        <div class="stat-top"><span class="stat-label">Classes</span><span class="stat-mark">CL</span></div>
-        <div class="stat-value">{{ total_classes }}</div>
-        <div class="stat-note">Niveaux repr&eacute;sent&eacute;s</div>
+        <div class="stat-top"><span class="stat-label">Paiements du mois</span><span class="stat-mark"><i class="bi bi-credit-card" aria-hidden="true"></i></span></div>
+        <div class="stat-value placeholder-value" aria-label="Donnée indisponible">—</div>
+        <div class="stat-note">Total historique : {{ total_paiements }} transaction{{ total_paiements|pluralize }} · détail par mois indisponible</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-label">Taux d’absence</span><span class="stat-mark"><i class="bi bi-calendar2-x" aria-hidden="true"></i></span></div>
+        <div class="stat-value placeholder-value" aria-label="Donnée indisponible">—</div>
+        <div class="stat-note">Le total des présences nécessaires au calcul n’est pas disponible</div>
     </article>
 </section>
 
-<section class="panel">
+<section class="charts-grid" aria-label="Graphiques de suivi">
+    <article class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <h2 class="panel-title">Évolution des paiements par mois</h2>
+                <p class="panel-subtitle">Montants encaissés sur les derniers mois</p>
+            </div>
+            <span class="stat-mark"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+        </div>
+        <div class="chart-frame">
+            <div class="chart-empty">
+                <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                <strong>Historique mensuel indisponible</strong>
+                <span>Le tableau de bord ne reçoit actuellement que le nombre total de transactions.</span>
+                <a class="row-link" href="{% url 'paiement:list_paiement' %}">Consulter les paiements</a>
+            </div>
+        </div>
+    </article>
+    <article class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <h2 class="panel-title">Étudiants par filière</h2>
+                <p class="panel-subtitle">Répartition parmi les 10 dernières fiches affichées</p>
+            </div>
+            <span class="stat-mark"><i class="bi bi-pie-chart" aria-hidden="true"></i></span>
+        </div>
+        <div class="chart-frame">
+            <canvas id="student-program-chart" role="img" aria-label="Répartition des dernières inscriptions par filière"></canvas>
+            <div class="chart-empty" data-chart-empty hidden>
+                <i class="bi bi-pie-chart" aria-hidden="true"></i>
+                <strong>Aucune donnée de filière</strong>
+                <span data-chart-empty-message>Aucune filière disponible pour les dernières inscriptions affichées.</span>
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="panel" data-table-container>
     <div class="panel-heading">
         <div>
-            <h2 class="panel-title">&Eacute;tudiants inscrits</h2>
-            <p class="panel-subtitle">Vue rapide de la liste des etudiants</p>
+            <h2 class="panel-title">Dernières inscriptions</h2>
+            <p class="panel-subtitle">Les 10 fiches les plus récentes</p>
         </div>
-        <span class="badge badge-neutral">{{ total_eleves }} &eacute;tudiants</span>
+        <a class="row-link" href="{% url 'students:list' %}">Voir les {{ total_eleves }} étudiants <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
     <div class="table-wrap">
-        <table>
+        <table data-enhanced-table data-page-size="5">
             <thead>
-                <tr><th>&Eacute;tudiant</th><th>Identifiant</th><th>Classe</th><th>Statut</th><th>Fiche</th></tr>
+                <tr>
+                    <th><button class="sort-button" type="button" data-sort-column="0">Étudiant <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th><button class="sort-button" type="button" data-sort-column="1">Filière <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th><button class="sort-button" type="button" data-sort-column="2">Nationalité <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th><button class="sort-button" type="button" data-sort-column="3">E-mail <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th><button class="sort-button" type="button" data-sort-column="4">Téléphone <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                    <th>Fiche</th>
+                </tr>
             </thead>
             <tbody>
                 {% for eleve in eleves %}
-                <tr>
-                    <td>
-                        <div class="person">
-                            <span class="person-avatar">{{ eleve.first_name|first|upper }}{{ eleve.last_name|first|upper }}</span>
-                            <span class="person-name">{{ eleve.first_name }} {{ eleve.last_name }}</span>
-                        </div>
-                    </td>
-                    <td class="muted">#{{ eleve.id }}</td>
-                    <td>{{ eleve.classe }}</td>
-                    <td>{% if eleve.active %}<span class="badge">Actif</span>{% else %}<span class="badge badge-neutral">Inactif</span>{% endif %}</td>
-                    <td><a class="row-link" href="{% url 'eleves:detail' eleve.id %}">Consulter</a></td>
-                </tr>
+                    <tr data-table-row data-student-track="{{ eleve.filiere|default:'Non renseignée' }}">
+                        <td>
+                            <div class="person">
+                                <span class="person-avatar" aria-hidden="true">{{ eleve.prenom|first|upper }}{{ eleve.nom|first|upper }}</span>
+                                <span class="person-name">{{ eleve.prenom }} {{ eleve.nom }}</span>
+                            </div>
+                        </td>
+                        <td>{{ eleve.filiere|default:"—" }}</td>
+                        <td>{{ eleve.nationalite|default:"—" }}</td>
+                        <td>{{ eleve.email|default:"—" }}</td>
+                        <td>{{ eleve.telephone|default:"—" }}</td>
+                        <td>
+                            <a class="button button--secondary button--small" href="{% url 'students:detail' eleve.pk %}">
+                                <i class="bi bi-eye" aria-hidden="true"></i> Voir la fiche
+                            </a>
+                        </td>
+                    </tr>
                 {% empty %}
-                <tr><td colspan="5">
-                    <div class="empty-state"><span class="empty-icon">ET</span><h3>Aucun &eacute;tudiant pour le moment</h3><p>Les inscriptions appara&icirc;tront ici lorsqu'elles seront disponibles.</p></div>
-                </td></tr>
+                    <tr><td colspan="6">
+                        <div class="empty-state">
+                            <span class="empty-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                            <h3>Aucun étudiant pour le moment</h3>
+                            <p>Les nouvelles inscriptions apparaîtront ici.</p>
+                            {% if perms.inscription.add_etudiant %}<a class="button button--primary" href="{% url 'students:new' %}">Ajouter un étudiant</a>{% endif %}
+                        </div>
+                    </td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    <div class="table-empty" data-table-empty hidden>Aucune ligne ne correspond à la recherche.</div>
+    <nav class="table-pagination" data-table-pagination aria-label="Pagination des dernières inscriptions"></nav>
 </section>
-<p class="data-note">Les indicateurs affich&eacute;s sont calcul&eacute;s &agrave; partir de la liste disponible dans le projet.</p>
-
-<style>
-    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 23px; }
-    .stat-card { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: var(--shadow); }
-    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
-    .stat-mark { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 9px; background: var(--brand-soft); color: var(--brand); font-size: 9px; font-weight: 750; }
-    .stat-value { margin-top: 9px; color: var(--ink); font-size: 27px; font-weight: 750; letter-spacing: -.04em; line-height: 1.1; }
-    .stat-note { margin-top: 5px; color: #8997a7; font-size: 10px; }
-    .data-note { margin: 14px 2px 0; color: #8795a5; font-size: 11px; }
-    .row-link { color: var(--brand); font-size: 12px; font-weight: 650; }
-    .row-link:hover { color: var(--brand-dark); text-decoration: underline; }
-    @media (max-width: 850px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 440px) { .stats-grid { gap: 10px; } .stat-card { padding: 13px; } .stat-label { font-size: 10px; } }
-</style>
 {% endblock %}
